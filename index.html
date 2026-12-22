@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Para meu amor Carol❤️</title>
+  <title>Projeto para Carol❤️</title>
   <style>
     * {
       margin: 0;
@@ -20,6 +20,11 @@
       font-family: system-ui, -apple-system, sans-serif;
       padding: 16px;
       overflow-x: hidden;
+      transition: background 1s ease;
+    }
+
+    body.modo-final {
+      background: linear-gradient(160deg, #dceeff 0%, #f8e3ee 100%);
     }
 
     .cartao {
@@ -41,10 +46,24 @@
       margin-bottom: 16px;
     }
 
+    #video-final {
+      opacity: 0;
+      border: 1px solid rgba(244, 182, 206, 0.75);
+      box-shadow:
+        0 0 0 3px rgba(247, 215, 168, 0.35),
+        0 12px 28px rgba(219, 112, 147, 0.24);
+      transition: opacity 1s ease;
+    }
+
+    #video-final.visivel {
+      opacity: 1;
+    }
+
     h1 {
       font-size: 22px;
       color: #0f172a;
       margin-bottom: 10px;
+      transition: opacity 0.55s ease, transform 0.55s ease;
     }
 
     #mensagem-apoio {
@@ -52,6 +71,18 @@
       font-size: 15px;
       color: #475569;
       margin-bottom: 18px;
+      line-height: 1.5;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .revelar-prep {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .revelar-ativa {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .botoes {
@@ -145,8 +176,10 @@
     const MAX_CORACOES_SIMULTANEOS = 110;
 
     const frases = [
-      "Tem certeza que vai clicar Carol...",
+      "Tem certeza que vai clicar, Carol...",
       "Acho melhor você pensar melhor em qual você vai clicar",
+      "Carol não faça isso comigo...",
+      "Carol, por favor não clica no não...",
       "Clica logo no sim!"
     ];
 
@@ -244,14 +277,33 @@
     btnSim.addEventListener("click", () => {
       btnNao.style.display = "none";
       btnSim.style.display = "none";
-      titulo.textContent = "FINALMENTE VC CLICOU CAROOOOL";
-      mensagem.textContent = "prometo tentar te fazer sorrir mais todos os dias e cuidar de você sempre que precisar, você é muito especial na minha vida, de um jeito que você nem imagina mesmo. te amo muuuuuuuuuuuuito carol!!!";
+      document.body.classList.add("modo-final");
 
       foto.style.display = "none";
       video.style.display = "block";
       video.muted = true;
       video.currentTime = 0;
       video.play().catch(() => {});
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          video.classList.add("visivel");
+        });
+      });
+
+      titulo.classList.add("revelar-prep");
+      mensagem.classList.add("revelar-prep");
+      mensagem.style.transitionDelay = "0.65s";
+
+      setTimeout(() => {
+        titulo.textContent = "OBRIGADO POR CLICAR CAROOOOL";
+        titulo.classList.add("revelar-ativa");
+      }, 220);
+
+      setTimeout(() => {
+        mensagem.textContent = "prometo tentar te fazer sorrir todos os dias, te fazer companhia até quando você estiver chata e cuidar de você sempre que precisar, você é muito especial na minha vida, de um jeito que você nem imagina mesmo. Espero que tenha gostado do projeto, é meio bobo mas é pq não sou o rei da programação ainda... te amo muuuuuuuuuuuuito carol!!!";
+        mensagem.classList.add("revelar-ativa");
+      }, 300);
 
       for (let i = 0; i < 80; i++) {
         criarCoracao(2.0);
@@ -269,6 +321,8 @@
   </script>
 </body>
 </html>
+
+
 
 
 
