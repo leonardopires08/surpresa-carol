@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para meu amor Carol❤️</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #d6ecfa;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .cartao {
+      width: 100%;
+      max-width: 400px;
+      background-color: #ffffff;
+      padding: 28px 22px;
+      border-radius: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+      text-align: center;
+    }
+
+    #foto-pedido,
+    #video-final {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 22px;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
+    #mensagem-apoio {
+      min-height: 22px;
+      font-size: 15px;
+      color: #475569;
+      margin-bottom: 18px;
+    }
+
+    .botoes {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    #btn-sim {
+      background-color: #22c55e;
+      transition: transform 0.18s ease;
+    }
+
+    #btn-nao {
+      background-color: #ef4444;
+      transition: 0.15s;
+    }
+
+    #btn-som {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      background-color: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    @keyframes cairCoracao {
+      0% {
+        transform: translate3d(0, -24px, 0) scale(0.85) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(0, 105vh, 0) scale(1.25) rotate(25deg);
+        opacity: 0;
+      }
+    }
+
+    .coracao {
+      position: fixed;
+      top: -28px;
+      pointer-events: none;
+      z-index: 30;
+      will-change: transform, opacity;
+      animation-name: cairCoracao;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+    }
+  </style>
+</head>
+<body>
+  <button id="btn-som" type="button">🎵 Música</button>
+  <audio id="musica-fundo" src="Love song (Clean Version) (Audio) - Lana Del Rey.mp3" preload="none"></audio>
+
+  <div class="cartao">
+    <img id="foto-pedido" src="fotocarol.jpeg" alt="NOSSA FOTO" decoding="async">
+    <video id="video-final" src="valsacarol.mp4" preload="metadata" loop muted playsinline style="display: none;"></video>
+    <h1>Quer ser minha namorada pra sempre?</h1>
+    <p id="mensagem-apoio"></p>
+    <div class="botoes">
+      <button id="btn-sim" type="button">Sim</button>
+      <button id="btn-nao" type="button">Não</button>
+    </div>
+  </div>
+
+  <script>
+    const btnSim = document.getElementById("btn-sim");
+    const btnNao = document.getElementById("btn-nao");
+    const btnSom = document.getElementById("btn-som");
+    const musica = document.getElementById("musica-fundo");
+    const mensagem = document.getElementById("mensagem-apoio");
+    const titulo = document.querySelector("h1");
+    const foto = document.getElementById("foto-pedido");
+    const video = document.getElementById("video-final");
+
+    const INICIO_MUSICA_SEGUNDOS = 77;
+    const MAX_CORACOES_SIMULTANEOS = 110;
+
+    const frases = [
+      "Tem certeza que vai clicar Carol...",
+      "Acho melhor você pensar melhor em qual você vai clicar",
+      "Clica logo no sim!"
+    ];
+
+    const emojisCoracao = ["❤️", "💖", "💕", "💗"];
+
+    let indice = 0;
+    let fugas = 0;
+    let chuvaAtiva = false;
+    let coracoesAtivos = 0;
+    let seekPendente = false;
+
+    function pularParaTrecho() {
+      if (Number.isFinite(musica.duration) && musica.duration > INICIO_MUSICA_SEGUNDOS) {
+        musica.currentTime = INICIO_MUSICA_SEGUNDOS;
+        seekPendente = false;
+      } else {
+        seekPendente = true;
+      }
+    }
+
+    musica.addEventListener("loadedmetadata", () => {
+      if (seekPendente) {
+        pularParaTrecho();
+      }
+    });
+
+    musica.addEventListener("ended", () => {
+      pularParaTrecho();
+      musica.play().catch(() => {});
+    });
+
+    function fugir() {
+      mensagem.textContent = frases[indice % frases.length];
+      indice++;
+      fugas++;
+
+      const escalaSim = Math.min(1 + fugas * 0.08, 1.35);
+      btnSim.style.transform = `scale(${escalaSim})`;
+
+      const maxX = window.innerWidth - btnNao.offsetWidth - 16;
+      const maxY = window.innerHeight - btnNao.offsetHeight - 16;
+      const x = Math.max(16, Math.random() * maxX);
+      const y = Math.max(16, Math.random() * maxY);
+
+      btnNao.style.position = "fixed";
+      btnNao.style.left = x + "px";
+      btnNao.style.top = y + "px";
+    }
+
+    function criarCoracao(delayMaximo = 0) {
+      if (coracoesAtivos >= MAX_CORACOES_SIMULTANEOS) return;
+
+      coracoesAtivos++;
+      const coracao = document.createElement("div");
+      const duracao = 2.6 + Math.random() * 2.2;
+      const delay = Math.random() * delayMaximo;
+
+      coracao.className = "coracao";
+      coracao.textContent = emojisCoracao[Math.floor(Math.random() * emojisCoracao.length)];
+      coracao.style.left = Math.random() * 100 + "vw";
+      coracao.style.fontSize = (18 + Math.random() * 20) + "px";
+      coracao.style.animationDuration = duracao + "s";
+      coracao.style.animationDelay = delay + "s";
+
+      document.body.appendChild(coracao);
+      setTimeout(() => {
+        coracao.remove();
+        coracoesAtivos = Math.max(0, coracoesAtivos - 1);
+      }, (duracao + delay + 0.4) * 1000);
+    }
+
+    btnNao.addEventListener("mouseenter", fugir);
+    btnNao.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      fugir();
+    }, { passive: false });
+
+    btnSom.addEventListener("click", () => {
+      if (musica.paused) {
+        if (musica.readyState === 0) {
+          seekPendente = true;
+          musica.load();
+        } else if (musica.currentTime < INICIO_MUSICA_SEGUNDOS - 1) {
+          pularParaTrecho();
+        }
+
+        musica.play().catch(() => {});
+        btnSom.textContent = "⏸ Pausar";
+      } else {
+        musica.pause();
+        btnSom.textContent = "🎵 Música";
+      }
+    });
+
+    btnSim.addEventListener("click", () => {
+      btnNao.style.display = "none";
+      btnSim.style.display = "none";
+      titulo.textContent = "FINALMENTE VC CLICOU CAROOOOL";
+      mensagem.textContent = "prometo tentar te fazer sorrir mais todos os dias e cuidar de você sempre que precisar, você é muito especial na minha vida, de um jeito que você nem imagina mesmo. te amo muuuuuuuuuuuuito carol!!!";
+
+      foto.style.display = "none";
+      video.style.display = "block";
+      video.muted = true;
+      video.currentTime = 0;
+      video.play().catch(() => {});
+
+      for (let i = 0; i < 80; i++) {
+        criarCoracao(2.0);
+      }
+
+      if (!chuvaAtiva) {
+        chuvaAtiva = true;
+        setInterval(() => {
+          for (let i = 0; i < 2; i++) {
+            criarCoracao(0.35);
+          }
+        }, 550);
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
